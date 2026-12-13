@@ -1,0 +1,971 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyGuide - Your Study Planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #edf4ec;
+  --paper: #fbfdf9;
+  --ink: #30473a;
+  --muted: #829487;
+  --line: #dce9dc;
+  --green: #7fa58a;
+  --green-dark: #52765e;
+  --mint: #e3efe3;
+  --blue: #e5effb;
+  --pink: #f8e3ec;
+  --shadow: 0 14px 38px #385c4312;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 8% 8%, #e0eee1, transparent 32%),
+    radial-gradient(ellipse at 92% 18%, #e8effb, transparent 26%),
+    var(--bg);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+.layout {
+  max-width: 1550px;
+  margin: auto;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+
+.sidebar {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  border-right: 1px solid var(--line);
+  padding: 32px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-family: "Caveat", cursive;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  margin: 0 0 62px 6px;
+}
+
+.brand-icon {
+  color: var(--green);
+}
+
+.side-caption,
+.eyebrow,
+.day-kicker {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.side-caption {
+  margin: 0 0 12px 11px;
+}
+
+.nav-link {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 13px 16px;
+  border-radius: 999px;
+  text-align: left;
+  font: 600 13px "DM Sans";
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 2px 0;
+}
+
+.nav-link.selected {
+  background: var(--mint);
+  color: var(--green-dark);
+}
+
+.side-note {
+  margin-top: auto;
+  background: var(--pink);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.side-note strong {
+  display: block;
+  font-size: 13px;
+  margin: 8px 0 5px;
+}
+
+.side-note p {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.main {
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 32px clamp(22px, 4.5vw, 66px);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.eyebrow {
+  color: var(--green-dark);
+  margin-bottom: 9px;
+}
+
+h1 {
+  font-family: "Allura", cursive;
+  font-size: clamp(48px, 5vw, 66px);
+  line-height: .98;
+  margin: 0;
+}
+
+h1 em {
+  color: var(--green-dark);
+  font-style: normal;
+}
+
+.intro {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+button {
+  cursor: pointer;
+  font-family: "DM Sans", sans-serif;
+}
+
+.today-button,
+.secondary-button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 11px 17px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  margin: 30px 0 38px;
+  padding: 8px;
+  box-shadow: var(--shadow);
+}
+
+.summary-item {
+  padding: 15px 17px;
+  border-radius: 18px;
+  margin: 3px;
+}
+
+.summary-item:nth-child(1) {
+  background: var(--mint);
+}
+
+.summary-item:nth-child(2) {
+  background: var(--blue);
+}
+
+.summary-item:nth-child(3) {
+  background: var(--pink);
+}
+
+.summary-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.summary-item strong {
+  display: block;
+  font-family: "Caveat", cursive;
+  font-size: 32px;
+}
+
+.progress-track {
+  height: 8px;
+  background: #f2dce6;
+  border-radius: 20px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+
+.progress-track div {
+  height: 100%;
+  width: 0;
+  background: var(--green);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+
+.section-head h2 {
+  font-family: "Caveat", cursive;
+  font-size: 32px;
+  margin: 0;
+}
+
+.section-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.primary-button {
+  border: 0;
+  background: #789b80;
+  color: white;
+  padding: 12px 19px;
+  border-radius: 24px;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 5px 12px #789b8024;
+}
+
+.primary-button:hover {
+  background: #5f8268;
+}
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.day-button {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 13px 5px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--muted);
+  background: var(--paper);
+}
+
+.day-button:nth-child(3n+1) {
+  background: #f9eaf0;
+}
+
+.day-button:nth-child(3n+2) {
+  background: #eaf1fb;
+}
+
+.day-button:nth-child(3n) {
+  background: #e8f1e7;
+}
+
+.day-button .day-name {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.day-button .day-date {
+  display: block;
+  font-family: "Caveat", cursive;
+  font-size: 29px;
+  color: var(--ink);
+  margin: 5px 0;
+}
+
+.day-button.selected {
+  border: 2px solid #89ad90;
+  background: #dcebdd;
+}
+
+.day-button.selected .day-name,
+.day-button.selected .day-date {
+  color: var(--green-dark);
+}
+
+.day-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: transparent;
+  display: block;
+  margin: auto;
+}
+
+.day-button.has-items .day-dot {
+  background: var(--green);
+}
+
+.day-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 10px 4px 14px;
+}
+
+.day-heading h3 {
+  font-family: "Caveat", cursive;
+  font-size: 30px;
+  margin: 4px 0 0;
+}
+
+.day-total {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.session-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 17px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 5px 16px #385c4309;
+}
+
+.session-card:nth-child(3n+1) {
+  background: #fdf7f9;
+}
+
+.session-card:nth-child(3n+2) {
+  background: #f6f9fe;
+}
+
+.session-time {
+  width: 58px;
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.session-color {
+  width: 6px;
+  align-self: stretch;
+  border-radius: 99px;
+}
+
+.session-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.session-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.session-sub {
+  display: flex;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  margin-top: 5px;
+}
+
+.session-card.completed .session-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.complete-button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #c8d3c8;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.session-card.completed .complete-button {
+  background: var(--green);
+}
+
+.delete-button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.empty-day {
+  text-align: center;
+  padding: 42px 12px;
+  color: var(--muted);
+  background: #f7fbf6;
+  border: 2px dashed #cfe0d0;
+  border-radius: 28px;
+}
+
+.empty-symbol {
+  font-size: 25px;
+  color: var(--green);
+}
+
+.empty-day strong {
+  font-family: "Caveat", cursive;
+  font-size: 24px;
+  color: var(--ink);
+}
+
+.empty-day p {
+  font-size: 11px;
+}
+
+.empty-day button {
+  border: 0;
+  background: transparent;
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.subjects-section {
+  margin-top: 46px;
+}
+
+.subject-form {
+  display: flex;
+  gap: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 9px;
+}
+
+.subject-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 10px;
+}
+
+.subject-form input[type=color] {
+  flex: none;
+  width: 35px;
+  cursor: pointer;
+}
+
+.subject-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.subject-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 11px 15px;
+  font-size: 10px;
+}
+
+.subject-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.subject-chip button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.bottom-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--blue);
+  border-radius: 24px;
+  padding: 19px 22px;
+  margin-top: 35px;
+}
+
+.tip-star {
+  font-size: 21px;
+  color: #7798c2;
+}
+
+.bottom-tip div {
+  flex: 1;
+}
+
+.bottom-tip strong {
+  font-family: "Caveat", cursive;
+  font-size: 22px;
+}
+
+.bottom-tip p {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.bottom-tip button {
+  border: 0;
+  background: transparent;
+  color: #6689b7;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 32px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+dialog {
+  border: 0;
+  border-radius: 30px;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(470px, calc(100% - 28px));
+  box-shadow: 0 25px 90px #0003;
+}
+
+dialog::backdrop {
+  background: #17221c88;
+  backdrop-filter: blur(3px);
+}
+
+.dialog-card {
+  padding: 29px;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.dialog-head h2,
+.timer-dialog h2 {
+  font-family: "Caveat", cursive;
+  font-size: 34px;
+  margin: 0;
+}
+
+.close-button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 25px;
+}
+
+.dialog-card label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 12px 0;
+}
+
+.dialog-card input,
+.dialog-card select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 13px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 11px "DM Sans";
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dialog-actions,
+.timer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.timer-dialog {
+  text-align: center;
+  padding: 40px 28px 30px;
+  position: relative;
+}
+
+.timer-display {
+  font-family: "Caveat", cursive;
+  font-size: 76px;
+  color: var(--green-dark);
+  margin: 20px 0 5px;
+}
+
+.timer-dialog p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 12px 19px;
+  border-radius: 999px;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 185px 1fr;
+  }
+
+  .main {
+    padding: 25px 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .layout {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: 13px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand {
+    margin: 0 auto 0 0;
+    font-size: 26px;
+  }
+
+  .side-caption,
+  .side-note {
+    display: none;
+  }
+
+  .main {
+    padding: 20px 15px;
+  }
+
+  h1 {
+    font-size: 49px;
+  }
+
+  .summary {
+    gap: 3px;
+  }
+
+  .summary-item {
+    padding: 11px 7px;
+  }
+
+  .summary-item strong {
+    font-size: 27px;
+  }
+
+  .day-button {
+    border-radius: 17px;
+  }
+
+  .day-button .day-date {
+    font-size: 25px;
+  }
+
+  .section-head h2 {
+    font-size: 28px;
+  }
+
+  .session-card {
+    padding: 13px 11px;
+    border-radius: 20px;
+  }
+
+  .bottom-tip {
+    border-radius: 22px;
+    flex-wrap: wrap;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <a class="brand" href="#">
+      <span class="brand-icon">✳</span> StudyMap
+    </a>
+
+    <div class="side-caption">YOUR PLANNER</div>
+
+    <button class="nav-link selected" data-section="week">
+      ▦ Weekly map
+    </button>
+
+    <button class="nav-link" data-section="subjects">
+      ◈ Subjects
+    </button>
+
+    <div class="side-note">
+       <span class="quote-mark"></span>
+       <p class="quote-text">
+       "Good education is not what fills your head with facts but what stimulates curiosity. You then learn for the rest of your life."
+       </p>
+       <span class="quote-author">
+       — Neil deGrasse Tyson
+       </span>
+    </div>
+
+    
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">REMEMBER TO TAKE BREAKS INBETWEEN</div>
+        <h1>Your study <em>map.</em></h1>
+        <p class="intro">Plan your week, spread out study sessions to improve retention!</p>
+      </div>
+
+      <button class="today-button" id="todayButton">Today ↗</button>
+    </header>
+
+    <section class="summary">
+      <div class="summary-item">
+        <small>PLANNED SESSIONS</small>
+        <strong id="totalSessions">0</strong>
+      </div>
+
+      <div class="summary-item">
+        <small>COMPLETED</small>
+        <strong id="completedSessions">0</strong>
+      </div>
+
+      <div class="summary-item">
+        <small>WEEKLY PROGRESS</small>
+        <strong id="progressPercent">0%</strong>
+        <div class="progress-track">
+          <div id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="planner-section" id="weekSection">
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">YOUR WEEK...</div>
+          <h2>Weekly study plan</h2>
+          <p class="section-sub">Choose a day to see what you're working on.</p>
+        </div>
+
+        <button class="primary-button" id="addSessionButton">
+          ＋ Add session
+        </button>
+      </div>
+
+      <div class="week-strip" id="weekStrip"></div>
+
+      <div class="day-heading">
+        <div>
+          <span class="day-kicker">SELECTED DAY</span>
+          <h3 id="selectedDayTitle">Monday</h3>
+        </div>
+        <span id="dayTotal" class="day-total">0 sessions</span>
+      </div>
+
+      <div id="sessionList" class="session-list"></div>
+
+      <div id="emptyDay" class="empty-day">
+        <div class="empty-symbol">✳</div>
+        <strong>The Week Ahead....</strong>
+        <p>No sessions for this day yet.</p>
+        <button id="emptyAdd">Add a study session</button>
+      </div>
+
+    </section>
+
+    <section class="subjects-section" id="subjectsSection">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">ORGANIZATION Plan</div>
+          <h2>Your subjects</h2>
+          <p class="section-sub">Use subjects to color-code your study sessions.</p>
+        </div>
+      </div>
+
+      <form id="subjectForm" class="subject-form">
+        <input id="subjectName" maxlength="32"
+          placeholder="Add a subject (e.g. Biology)"
+          aria-label="Subject name" required>
+
+        <input id="subjectColor" type="color"
+          value="#78977b" aria-label="Subject color">
+
+        <button class="primary-button" type="submit">
+          Add subject
+        </button>
+      </form>
+
+      <div id="subjectList" class="subject-list"></div>
+    </section>
+
+    <footer>
+      STUDY GUIDE-- Self Paced.
+      <span>LEAHY2026 · <span id="year"></span></span>
+    </footer>
+
+  </main>
+</div>
+
+<dialog id="sessionDialog">
+  <form id="sessionForm" class="dialog-card">
+
+    <div class="dialog-head">
+      <div>
+        <div class="eyebrow">MAKE A LITTLE PLAN</div>
+        <h2>Add a study session</h2>
+      </div>
+      <button type="button" class="close-button" id="closeDialog">×</button>
+    </div>
+
+    <label>
+      What are you studying?
+      <input id="sessionTitle" maxlength="70"
+        placeholder="e.g. Review chapter 3" required>
+    </label>
+
+    <div class="form-row">
+      <label>
+        Subject
+        <select id="sessionSubject" required></select>
+      </label>
+
+      <label>
+        Day
+        <select id="sessionDay"></select>
+      </label>
+    </div>
+
+    <div class="form-row">
+      <label>
+        Start time
+        <input id="sessionTime" type="time" value="16:00" required>
+      </label>
+
+      <label>
+        Duration
+        <select id="sessionDuration">
+          <option value="25">25 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="90">1.5 hours</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="secondary-button" id="cancelDialog">Cancel</button>
+      <button type="submit" class="primary-button">Save session</button>
+    </div>
+
+  </form>
+</dialog>
+
+<dialog id="timerDialog">
+  <div class="timer-dialog">
+    <button class="close-button timer-close" id="closeTimer">×</button>
+    <div class="eyebrow">A LITTLE FOCUS TIME</div>
+    <h2>One thing at a time.</h2>
+
+    <div class="timer-display" id="timerDisplay">25:00</div>
+
+    <p id="timerMessage">
+      Give one task your attention. Everything else can wait.
+    </p>
+
+    <div class="timer-actions">
+      <button class="primary-button" id="timerStart">Start focus</button>
+      <button class="secondary-button" id="timerReset">Reset</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+
+<!-- Keep app.js in the same folder as this HTML file -->
+<script src="app.js"></script>
+
+</body>
+</html>
